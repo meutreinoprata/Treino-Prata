@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Treino Prata</title>
+<meta name="claude:search" content="Treino Prata é um app de treino de academia em preto e prata. A pessoa escolhe o nível, responde uma triagem de peso, altura, tipo de corpo e objetivo, e recebe uma ficha semanal com séries, repetições, descanso e cronômetro. Também chamado de gerador de ficha de treino.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Barlow:wght@400;500;700&display=swap">
+<style>
+/* Layout: uma tela por etapa (entrada > nível > triagem > ficha), coluna central, metal escovado */
+:root{
+  color-scheme:dark;
+  --preto:#050506; --grafite:#101114; --aco:#2a2d33;
+  --prata:#c9ced6; --brilho:#ffffff; --fosco:#878e99;
+  --metal:linear-gradient(105deg,#6f757e 0%,#e9edf2 22%,#ffffff 30%,#9aa1ac 48%,#eef1f5 68%,#737a84 100%);
+  --titulo:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;
+  --texto:"Barlow",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{background:radial-gradient(120% 60% at 50% 0,#22252b 0%,var(--preto) 65%) var(--preto);background-attachment:fixed;color:var(--prata);font:16px/1.5 var(--texto);min-height:100vh}
+main{max-width:640px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--titulo);text-transform:uppercase;line-height:.95;margin:0;text-wrap:balance}
+.metal{background:var(--metal);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brilho 5s ease-in-out infinite alternate}
+@keyframes brilho{from{background-position:0 0}to{background-position:100% 0}}
+h1{font-size:clamp(4.5rem,24vw,9rem);font-weight:900;padding-bottom:6px}
+h2{font-size:2.6rem;font-weight:900;margin-bottom:8px}
+h3{font-size:1.5rem;font-weight:700;color:var(--brilho)}
+p{margin:0}
+.sub{color:var(--fosco);margin-bottom:22px}
+#entrada{text-align:center;display:flex;flex-direction:column;align-items:center;gap:20px;padding-top:4vh}
+#entrada .sub{margin:0;max-width:32ch;color:var(--prata)}
+.anilha{width:min(230px,62vw);aspect-ratio:1;border-radius:50%;background:conic-gradient(#555b64,#f4f6f9,#7b828c,#fff,#60666f,#dfe3e9,#555b64);display:grid;place-items:center;box-shadow:0 0 70px #c9ced62e;animation:gira 14s linear infinite}
+.anilha::before{content:"";width:72%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--preto) 0 17%,#c9ced6 18% 22%,#15161a 23% 68%,#3a3e45 69% 72%,#0b0c0e 73%)}
+@keyframes gira{to{transform:rotate(360deg)}}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--brilho);outline-offset:3px}
+.btn{border:0;background:var(--metal);background-size:180% 100%;color:#08090a;font:900 1.4rem var(--titulo);text-transform:uppercase;letter-spacing:.06em;padding:14px 28px;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);transition:background-position .4s}
+.btn:hover{background-position:100% 0}
+.btn.cheio{width:100%}
+.link{background:none;border:0;padding:6px 0;color:var(--fosco);text-decoration:underline}
+.lista{display:grid;gap:12px}
+.nivel{display:flex;justify-content:space-between;align-items:center;gap:16px;text-align:left;background:var(--grafite);border:1px solid var(--aco);padding:20px}
+.nivel:hover{border-color:var(--prata);box-shadow:0 0 24px #c9ced626}
+.nivel strong{display:block;font:900 2rem var(--titulo);text-transform:uppercase;color:var(--brilho)}
+.nivel span{color:var(--fosco)}
+.barras{display:flex;gap:4px;align-items:flex-end;flex:none}
+.barras i{width:9px;background:var(--aco)}
+.barras i:nth-child(1){height:16px}.barras i:nth-child(2){height:28px}.barras i:nth-child(3){height:40px}
+.barras i.on{background:var(--metal)}
+form{display:grid;gap:20px}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label,legend{display:block;font-weight:700;margin-bottom:6px;color:var(--brilho);padding:0}
+input[type=number],input[type=text]{width:100%;min-width:0;background:var(--grafite);border:1px solid var(--aco);color:var(--brilho);padding:13px;font:700 1.3rem var(--texto)}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+.opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.opcoes.quatro{grid-template-columns:1fr 1fr}
+.opcoes label{margin:0;display:block;position:relative}
+.opcoes input{position:absolute;opacity:0}
+.opcoes div{height:100%;border:1px solid var(--aco);background:var(--grafite);padding:12px;cursor:pointer}
+.opcoes small{display:block;color:var(--fosco);font-weight:400}
+.opcoes input:checked+div{background:var(--metal);color:#08090a;border-color:var(--brilho)}
+.opcoes input:checked+div small{color:#1c1e22}
+.opcoes input:focus-visible+div{outline:3px solid var(--brilho);outline-offset:2px}
+#erro{color:var(--brilho);border:1px solid var(--brilho);padding:10px 12px}
+.resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--aco);border:1px solid var(--aco);margin:18px 0}
+.resumo div{background:var(--grafite);padding:12px 8px;text-align:center;min-width:0}
+.resumo b{display:block;font:900 1.7rem var(--titulo);color:var(--brilho);text-transform:uppercase}
+.resumo span{color:var(--fosco);font-size:.85rem}
+.dica{border:1px solid var(--aco);padding:14px;margin-bottom:18px}
+.dias{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px}
+.dias button{flex:1 0 64px;background:var(--grafite);border:1px solid var(--aco);padding:8px;font:700 1.15rem var(--titulo);text-transform:uppercase}
+.dias button[aria-pressed=true]{background:var(--metal);color:#08090a}
+.trilho{height:6px;background:var(--aco);margin:10px 0 14px}
+.trilho i{display:block;height:100%;width:0;background:var(--metal);transition:width .3s}
+.ex{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;border-bottom:1px solid var(--aco);padding:13px 0}
+.ex input{width:26px;height:26px;accent-color:#c9ced6}
+.ex div{min-width:0}
+.ex b{display:block;color:var(--brilho)}
+.ex span{color:var(--fosco);font-variant-numeric:tabular-nums}
+.ex.feito b{text-decoration:line-through;color:var(--fosco)}
+.descanso{background:none;border:1px solid var(--prata);padding:7px 11px;min-width:76px;font:700 1.1rem var(--titulo);font-variant-numeric:tabular-nums}
+.descanso.rodando{background:var(--metal);color:#08090a}
+.nota{color:var(--fosco);font-size:.9rem;margin-top:22px}
+.acoes{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px}
+.usuario{display:flex;gap:8px;margin-bottom:10px}
+.usuario .nivel{flex:1;min-width:0;padding:14px 18px}
+.usuario strong{overflow-wrap:anywhere}
+.apagar{background:none;border:1px solid var(--aco);color:var(--fosco);padding:0 12px}
+#novo{margin-top:22px;gap:10px}
+.semana{border:1px solid var(--prata);padding:14px;margin-bottom:14px}
+.semana .trilho{margin-bottom:8px}
+#avancar{display:grid;gap:8px;margin-top:18px}
+#status{text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+<main>
+  <section id="entrada">
+    <div class="anilha" aria-hidden="true"></div>
+    <h1><span class="metal">Treino<br>Prata</span></h1>
+    <p class="sub">Escolha seu nível, responda a triagem e receba a sua ficha da semana.</p>
+    <button class="btn" id="comecar">Começar agora</button>
+  </section>
+
+  <section id="usuarios" hidden>
+    <h2 class="metal">Quem vai treinar?</h2>
+    <p class="sub">Toque no seu usuário ou crie um novo.</p>
+    <div id="listaUsuarios"></div>
+    <form id="novo" novalidate>
+      <div><label for="nome">Novo usuário</label><input id="nome" type="text" maxlength="20" placeholder="Seu nome ou apelido" autocomplete="off"></div>
+      <p id="erroNome" role="alert" hidden></p>
+      <button class="btn cheio" type="submit">Criar usuário</button>
+    </form>
+  </section>
+
+  <section id="niveis" hidden>
+    <h2 class="metal">Qual é o seu nível?</h2>
+    <p class="sub">Seja sincero. Dá para trocar depois.</p>
+    <div class="lista" id="listaNiveis"></div>
+  </section>
+
+  <section id="triagem" hidden>
+    <h2 class="metal">Triagem</h2>
+    <p class="sub">Sua ficha é montada com essas respostas.</p>
+    <form id="form" novalidate>
+      <div class="dupla">
+        <div><label for="peso">Peso (kg)</label><input id="peso" type="text" inputmode="decimal" placeholder="72"></div>
+        <div><label for="altura">Altura (cm)</label><input id="altura" type="text" inputmode="decimal" placeholder="175"></div>
+      </div>
+      <fieldset><legend>Tipo de corpo</legend><div class="opcoes" id="corpos"></div></fieldset>
+      <fieldset><legend>Objetivo</legend><div class="opcoes quatro" id="objetivos"></div></fieldset>
+      <p id="erro" role="alert" hidden></p>
+      <button class="btn cheio" type="submit">Gerar meu treino</button>
+      <button class="link" type="button" id="voltar">Voltar para os níveis</button>
+    </form>
+  </section>
+
+  <section id="ficha" hidden>
+    <h2 class="metal" id="fTitulo"></h2>
+    <p class="sub" id="fSub" style="margin:0"></p>
+    <div class="resumo" id="resumo"></div>
+    <p class="dica" id="dica"></p>
+    <div class="semana">
+      <h3 id="nomeSemana"></h3>
+      <div class="trilho"><i id="barraNivel"></i></div>
+      <p id="foco"></p>
+    </div>
+    <div class="dias" id="dias"></div>
+    <h3 id="nomeDia"></h3>
+    <div class="trilho"><i id="barra"></i></div>
+    <p id="contagem" aria-live="polite"></p>
+    <div id="exercicios"></div>
+    <div id="avancar"></div>
+    <p class="nota">Esta ficha é um ponto de partida geral e não substitui um profissional de educação física. Se sentir dor, tontura ou falta de ar fora do normal, pare. Se tiver algum problema de saúde, faça uma avaliação médica antes.</p>
+    <div class="acoes">
+      <button class="link" id="limpar">Desmarcar este dia</button>
+      <button class="link" id="refazer">Refazer a triagem</button>
+      <button class="link" id="trocar">Trocar de usuário</button>
+    </div>
+  </section>
+  <p id="status" class="nota" aria-live="polite"></p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const NIVEIS = {
+  ini:{nome:"Iniciante",desc:"Começando ou voltando agora. 3 dias por semana.",barras:1,series:3},
+  int:{nome:"Intermediário",desc:"Já treina há alguns meses. 4 dias por semana.",barras:2,series:3},
+  ava:{nome:"Avançado",desc:"Treina há mais de 2 anos com boa técnica. 5 dias por semana.",barras:3,series:4}
+};
+const CORPOS = {
+  ecto:["Magro","Ectomorfo: dificuldade para ganhar peso"],
+  meso:["Atlético","Mesomorfo: ganha músculo com facilidade"],
+  endo:["Largo","Endomorfo: ganha peso com facilidade"]
+};
+const OBJETIVOS = {
+  massa:{nome:"Ganhar massa",reps:"8 a 12",desc:75,cardio:10,dica:"Aumente a carga quando fizer o máximo de repetições em todas as séries."},
+  secar:{nome:"Emagrecer",reps:"12 a 15",desc:45,cardio:25,dica:"Mantenha os descansos curtos. A alimentação pesa muito no resultado, e um nutricionista ajuda nisso."},
+  forca:{nome:"Ficar forte",reps:"4 a 6",desc:150,cardio:10,dica:"Use carga alta só com a técnica firme. Aqueça bem antes do primeiro exercício."},
+  folego:{nome:"Condicionamento",reps:"15 a 20",desc:30,cardio:20,dica:"Use carga moderada e tente manter o ritmo do começo ao fim."}
+};
+// Cada exercício: nome. "t:" indica tempo em vez de repetições.
+const PLANOS = {
+  ini:[
+    ["Corpo todo A",["Leg press","Supino na máquina","Puxada frontal","Elevação lateral","Rosca direta","t:Prancha"]],
+    ["Corpo todo B",["Agachamento no Smith","Remada baixa","Desenvolvimento na máquina","Mesa flexora","Tríceps na polia","Abdominal no solo"]],
+    ["Corpo todo C",["Cadeira extensora","Cadeira flexora","Crucifixo na máquina","Puxada com triângulo","Panturrilha em pé","t:Prancha lateral (cada lado)"]]
+  ],
+  int:[
+    ["Superior A",["Supino reto com barra","Remada curvada","Desenvolvimento com halteres","Puxada frontal","Rosca direta","Tríceps testa"]],
+    ["Inferior A",["Agachamento livre","Leg press 45°","Mesa flexora","Cadeira extensora","Panturrilha em pé","t:Prancha"]],
+    ["Superior B",["Supino inclinado com halteres","Barra fixa ou graviton","Remada unilateral","Elevação lateral","Rosca martelo","Tríceps na corda"]],
+    ["Inferior B",["Levantamento terra romeno","Afundo com halteres","Elevação pélvica","Cadeira flexora","Panturrilha sentado","Elevação de pernas"]]
+  ],
+  ava:[
+    ["Peito e tríceps",["Supino reto com barra","Supino inclinado com halteres","Crossover","Paralelas","Tríceps testa","Tríceps na corda"]],
+    ["Costas e bíceps",["Barra fixa","Remada curvada","Remada cavalinho","Pulldown na polia","Rosca direta","Rosca inclinada"]],
+    ["Quadríceps",["Agachamento livre","Hack machine","Leg press 45°","Passada com halteres","Cadeira extensora","Panturrilha em pé"]],
+    ["Ombros e abdômen",["Desenvolvimento militar","Elevação lateral","Crucifixo inverso","Encolhimento","Elevação de pernas na barra","t:Prancha com carga"]],
+    ["Posterior e glúteos",["Levantamento terra","Stiff","Elevação pélvica","Mesa flexora","Agachamento búlgaro","Panturrilha sentado"]]
+  ]
+};
+// Semanas em cada nível antes de poder subir (o avançado não tem fim)
+const DURACAO = {ini:12, int:24};
+const PROXIMO = {ini:"int", int:"ava"};
+// Ciclo de 4 semanas que se repete
+const FOCOS = [
+  "Base: aprenda os movimentos e anote as cargas.",
+  "Mais repetições: tente chegar no topo da faixa em todas as séries.",
+  "Mais volume: os dois primeiros exercícios ganham uma série.",
+  "Semana leve: uma série a menos e carga menor para recuperar."
+];
+const CHAVE = "treinoPrata";
+let estado = {nivel:null,dados:null,dia:0,feitos:{}};
+let relogio = null;
+
+const CHAVE_PERFIS = "treinoPrataPerfis", CHAVE_ULTIMO = "treinoPrataUltimo";
+let perfis = {};        // id -> {nome,nivel,dados,dia,feitos,atualizado,apagado}
+let atual = null;       // id do usuário aberto
+let nuvem = null;       // coleção privada da conta, quando disponível
+let situacao = "conectando", pendentes = 0;
+const filas = {}, naFila = {};
+
+const guardar = (k,v) => { try{localStorage.setItem(k,JSON.stringify(v))}catch(e){} };
+const buscar = k => { try{return JSON.parse(localStorage.getItem(k))}catch(e){return null} };
+const copia = v => JSON.parse(JSON.stringify(v));
+
+function aviso(){
+  $("status").textContent =
+    situacao==="conectando" ? "Procurando seus treinos salvos…" :
+    situacao==="local" ? "Salvo só neste aparelho." :
+    situacao==="falha" ? "Não deu para salvar na conta. O treino está guardado neste aparelho." :
+    pendentes ? "Salvando…" : "Salvo na sua conta.";
+}
+function enviar(id){
+  if(!nuvem || naFila[id]) return;
+  naFila[id]=true; pendentes++; aviso();
+  filas[id]=(filas[id]||Promise.resolve())
+    .then(()=>{naFila[id]=false; return nuvem.doc(id).set(copia(perfis[id]))})
+    .then(()=>{situacao="nuvem"},()=>{situacao="falha"})
+    .then(()=>{pendentes--; aviso()});
+}
+function gravarPerfil(id,p){ perfis[id]={...p,atualizado:Date.now()}; guardar(CHAVE_PERFIS,perfis); enviar(id); }
+function salvar(){ if(atual) gravarPerfil(atual,{...perfis[atual],...copia(estado)}); }
+
+function tela(id){
+  clearInterval(relogio);
+  ["entrada","usuarios","niveis","triagem","ficha"].forEach(s=>$(s).hidden=s!==id);
+  window.scrollTo(0,0);
+}
+
+function listarUsuarios(){
+  const caixa=$("listaUsuarios"); caixa.textContent="";
+  Object.entries(perfis).filter(([,p])=>!p.apagado).forEach(([id,p])=>{
+    const linha=document.createElement("div"); linha.className="usuario";
+    linha.innerHTML=`<button class="nivel"><div><strong></strong><span></span></div></button><button class="apagar">Apagar</button>`;
+    linha.querySelector("strong").textContent=p.nome;
+    linha.querySelector("span").textContent=p.dados&&NIVEIS[p.nivel]?`${NIVEIS[p.nivel].nome} · ${OBJETIVOS[p.dados.objetivo].nome}`:"Ainda sem ficha";
+    linha.querySelector(".nivel").onclick=()=>abrir(id);
+    const x=linha.querySelector(".apagar");
+    x.onclick=()=>{
+      if(x.textContent==="Apagar"){x.textContent="Confirmar?";return}
+      gravarPerfil(id,{nome:p.nome,apagado:true});
+      if(atual===id) atual=null;
+      listarUsuarios();
+    };
+    caixa.appendChild(linha);
+  });
+}
+
+function abrir(id){
+  atual=id; guardar(CHAVE_ULTIMO,id);
+  const p=perfis[id];
+  estado=copia({nivel:p.nivel||null,dados:p.dados||null,dia:p.dia||0,feitos:p.feitos||{},semana:p.semana||1,extra:p.extra||0});
+  $("form").reset(); $("erro").hidden=true;
+  const d=estado.dados;
+  if(d && NIVEIS[estado.nivel]){
+    $("peso").value=d.peso; $("altura").value=d.altura;
+    $("corpo-"+d.corpo).checked=true; $("objetivo-"+d.objetivo).checked=true;
+    mostrarFicha();
+  } else tela("niveis");
+}
+
+function juntar(remotos){
+  let mudouAtual=false;
+  Object.entries(remotos).forEach(([id,r])=>{
+    if(!perfis[id] || r.atualizado>perfis[id].atualizado){ perfis[id]=r; if(id===atual) mudouAtual=true; }
+  });
+  guardar(CHAVE_PERFIS,perfis);
+  Object.entries(perfis).forEach(([id,p])=>{ if(!remotos[id] || p.atualizado>remotos[id].atualizado) enviar(id); });
+  if(!$("usuarios").hidden) listarUsuarios();
+  if(mudouAtual){
+    if(perfis[atual].apagado){ atual=null; listarUsuarios(); tela("usuarios"); }
+    else if(!$("ficha").hidden) abrir(atual);
+  }
+}
+
+async function conectar(){
+  const semNuvem=()=>{ if(!nuvem){situacao="local"; aviso()} };
+  const espera=setTimeout(semNuvem,10000);
+  try{
+    const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
+    const uid=db&&user?await user.id():null;
+    if(!uid){clearTimeout(espera); return semNuvem()}
+    const colecao=db.collection("data/users/"+uid);
+    colecao.onSnapshot(snap=>{
+      if(snap.metadata.fromCache) return;
+      clearTimeout(espera); nuvem=colecao;
+      if(situacao!=="falha") situacao="nuvem";
+      const remotos={};
+      snap.docs.forEach(doc=>remotos[doc.id]=copia(doc.data()));
+      juntar(remotos); aviso();
+    },()=>{ nuvem=null; semNuvem(); });
+  }catch(e){ clearTimeout(espera); semNuvem(); }
+}
+
+$("listaNiveis").innerHTML = Object.entries(NIVEIS).map(([k,n])=>
+  `<button class="nivel" data-n="${k}"><div><strong>${n.nome}</strong><span>${n.desc}</span></div>
+   <div class="barras" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=n.barras?"on":""}"></i>`).join("")}</div></button>`).join("");
+const radio=(grupo,k,titulo,sub)=>`<label><input type="radio" name="${grupo}" id="${grupo}-${k}" value="${k}"><div>${titulo}${sub?`<small>${sub}</small>`:""}</div></label>`;
+$("corpos").innerHTML = Object.entries(CORPOS).map(([k,c])=>radio("corpo",k,c[0],c[1])).join("");
+$("objetivos").innerHTML = Object.entries(OBJETIVOS).map(([k,o])=>radio("objetivo",k,o.nome)).join("");
+
+$("comecar").onclick=()=>{listarUsuarios(); tela("usuarios")};
+$("trocar").onclick=$("comecar").onclick;
+$("novo").onsubmit=e=>{
+  e.preventDefault();
+  const nome=$("nome").value.trim();
+  const repetido=Object.values(perfis).some(p=>!p.apagado&&p.nome.toLowerCase()===nome.toLowerCase());
+  const erro=!nome?"Digite um nome para o usuário.":repetido?"Esse usuário já existe. Toque nele na lista.":"";
+  $("erroNome").textContent=erro; $("erroNome").hidden=!erro;
+  if(erro) return;
+  const id="u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  // Aproveita a ficha salva antes de existirem usuários
+  const antiga=buscar(CHAVE);
+  gravarPerfil(id,{nome,...(antiga&&antiga.dados?antiga:{})});
+  try{localStorage.removeItem(CHAVE)}catch(err){}
+  $("nome").value=""; abrir(id);
+};
+$("listaNiveis").onclick=e=>{
+  const b=e.target.closest("[data-n]"); if(!b) return;
+  if(estado.nivel!==b.dataset.n){estado.dia=0;estado.feitos={};estado.semana=1;estado.extra=0}
+  estado.nivel=b.dataset.n; tela("triagem");
+};
+$("voltar").onclick=()=>tela("niveis");
+
+$("form").onsubmit=e=>{
+  e.preventDefault();
+  const num=id=>parseFloat($(id).value.trim().replace(",","."));
+  const peso=num("peso"); let altura=num("altura");
+  if(altura>1&&altura<2.5) altura=Math.round(altura*100);
+  const corpo=document.querySelector("[name=corpo]:checked");
+  const objetivo=document.querySelector("[name=objetivo]:checked");
+  let erro="";
+  if(!(peso>=30&&peso<=300)) erro="Digite seu peso em kg, entre 30 e 300.";
+  else if(!(altura>=120&&altura<=230)) erro="Digite sua altura em cm, por exemplo 175.";
+  else if(!corpo) erro="Escolha o tipo de corpo.";
+  else if(!objetivo) erro="Escolha o seu objetivo.";
+  $("erro").textContent=erro; $("erro").hidden=!erro;
+  if(erro) return;
+  estado.dados={peso,altura,corpo:corpo.value,objetivo:objetivo.value};
+  estado.dia=0; estado.feitos={}; salvar(); mostrarFicha();
+};
+
+function ajustes(){
+  const d=estado.dados, n=NIVEIS[estado.nivel], o=OBJETIVOS[d.objetivo];
+  const imc=d.peso/Math.pow(d.altura/100,2);
+  let cardio=o.cardio, series=n.series, descanso=o.desc;
+  if(d.corpo==="ecto") cardio=Math.max(5,cardio-5);
+  if(d.corpo==="endo") cardio+=5;
+  if(d.objetivo==="forca") series+=1;
+  const poupar=imc>=30;
+  const tipo=poupar?"bicicleta ou elíptico":d.objetivo==="folego"?"corrida em intervalos":"caminhada inclinada ou bicicleta";
+  return {imc,cardio,series,descanso,reps:o.reps,tipo,poupar};
+}
+
+function mostrarFicha(){
+  const d=estado.dados, n=NIVEIS[estado.nivel], o=OBJETIVOS[d.objetivo], a=ajustes();
+  tela("ficha");
+  $("fTitulo").textContent=o.nome;
+  $("fSub").textContent=`${perfis[atual].nome} · ${n.nome} · ${d.peso} kg · ${d.altura} cm · corpo ${CORPOS[d.corpo][0].toLowerCase()}`;
+  const faixa=a.imc<18.5?"abaixo do peso":a.imc<25?"peso normal":a.imc<30?"sobrepeso":"obesidade";
+  $("resumo").innerHTML=`<div><b>${a.imc.toFixed(1).replace(".",",")}</b><span>IMC · ${faixa}</span></div>
+    <div><b>${PLANOS[estado.nivel].length}x</b><span>por semana</span></div>
+    <div><b>${a.cardio} min</b><span>cardio por treino</span></div>`;
+  $("dica").textContent=o.dica+(a.poupar?" O cardio foi escolhido para poupar os joelhos.":"")+" O IMC não separa músculo de gordura, então use só como referência.";
+  desenharDia();
+}
+
+function desenharDia(){
+  clearInterval(relogio);
+  const plano=PLANOS[estado.nivel], a=ajustes();
+  if(!plano[estado.dia]) estado.dia=0;
+  const [nome,lista]=plano[estado.dia];
+  const fase=(estado.semana-1)%4, total=totalSemanas();
+  $("nomeSemana").textContent=total?`Semana ${estado.semana} de ${total}`:`Semana ${estado.semana}`;
+  $("barraNivel").parentElement.hidden=!total;
+  if(total) $("barraNivel").style.width=((estado.semana-1)/total*100)+"%";
+  $("foco").textContent=FOCOS[fase];
+  desenharAbas();
+  $("nomeDia").textContent=nome;
+  const itens=lista.map((x,i)=>{
+    const series=fase===3?Math.max(2,a.series-1):fase===2&&i<2?a.series+1:a.series;
+    const tempo=x.startsWith("t:");
+    const seg=estado.nivel==="ini"?"20 a 30 s":estado.nivel==="int"?"30 a 45 s":"45 a 60 s";
+    return {nome:tempo?x.slice(2):x, meta:`${series} séries de${tempo?seg:a.reps+" repetições"}`, desc:a.descanso};
+  });
+  itens.push({nome:"Cardio: "+a.tipo, meta:`${a.cardio} minutos no fim do treino`, desc:0});
+  $("exercicios").innerHTML=itens.map((x,i)=>{
+    const feito=!!estado.feitos[estado.dia+"-"+i];
+    return `<div class="ex ${feito?"feito":""}"><input type="checkbox" id="ex${i}" data-i="${i}" ${feito?"checked":""} aria-label="Concluir ${x.nome}">
+      <div><b>${x.nome}</b><span>${x.meta}</span></div>
+      ${x.desc?`<button class="descanso" data-s="${x.desc}" aria-label="Iniciar descanso de ${x.desc} segundos">${x.desc} s</button>`:"<span></span>"}</div>`;
+  }).join("");
+  progresso();
+}
+
+function progresso(){
+  const caixas=[...document.querySelectorAll("#exercicios input")];
+  const n=caixas.filter(c=>c.checked).length;
+  $("barra").style.width=(n/caixas.length*100)+"%";
+  $("contagem").textContent=n===caixas.length?"Treino concluído. Mandou bem!":`${n} de ${caixas.length} concluídos`;
+  desenharAbas();
+  botoesAvancar();
+}
+
+const totalSemanas = () => DURACAO[estado.nivel] ? DURACAO[estado.nivel]+(estado.extra||0) : 0;
+// Um dia está completo quando todos os exercícios e o cardio foram marcados
+const diaCompleto = i => Array.from({length:PLANOS[estado.nivel][i][1].length+1},(_,j)=>j).every(j=>estado.feitos[i+"-"+j]);
+
+function desenharAbas(){
+  $("dias").innerHTML=PLANOS[estado.nivel].map((_,i)=>
+    `<button data-d="${i}" aria-pressed="${i===estado.dia}">Dia ${i+1}${diaCompleto(i)?" ✓":""}</button>`).join("");
+}
+
+function botoesAvancar(){
+  const caixa=$("avancar"); caixa.textContent="";
+  const botao=(texto,classe,acao)=>{
+    const b=document.createElement("button");
+    b.type="button"; b.className=classe; b.textContent=texto; b.onclick=acao;
+    caixa.appendChild(b);
+  };
+  if(!diaCompleto(estado.dia)) return;
+  const falta=PLANOS[estado.nivel].findIndex((_,i)=>!diaCompleto(i));
+  if(falta>=0) return botao(`Ir para o dia ${falta+1}`,"btn cheio",()=>{estado.dia=falta; salvar(); desenharDia(); $("nomeDia").scrollIntoView()});
+  const total=totalSemanas();
+  if(total && estado.semana>=total){
+    const novo=PROXIMO[estado.nivel];
+    botao(`Subir para o ${NIVEIS[novo].nome}`,"btn cheio",()=>{estado.nivel=novo; estado.extra=0; novaSemana(1)});
+    botao("Ainda não, ficar mais 4 semanas","link",()=>{estado.extra=(estado.extra||0)+4; novaSemana(estado.semana+1)});
+  } else botao(`Passar para a semana ${estado.semana+1}`,"btn cheio",()=>novaSemana(estado.semana+1));
+}
+
+function novaSemana(n){
+  estado.semana=n; estado.dia=0; estado.feitos={};
+  salvar(); mostrarFicha();
+}
+
+$("dias").onclick=e=>{const b=e.target.closest("[data-d]"); if(!b)return; estado.dia=+b.dataset.d; salvar(); desenharDia()};
+$("exercicios").onchange=e=>{
+  const c=e.target; estado.feitos[estado.dia+"-"+c.dataset.i]=c.checked;
+  c.closest(".ex").classList.toggle("feito",c.checked); salvar(); progresso();
+};
+$("exercicios").onclick=e=>{
+  const b=e.target.closest(".descanso"); if(!b) return;
+  clearInterval(relogio);
+  document.querySelectorAll(".descanso").forEach(x=>{x.classList.remove("rodando");x.textContent=x.dataset.s+" s"});
+  const fim=Date.now()+b.dataset.s*1000;
+  b.classList.add("rodando");
+  const tique=()=>{
+    const r=Math.ceil((fim-Date.now())/1000);
+    if(r>0){b.textContent=r+" s";return}
+    clearInterval(relogio); b.textContent="Vai!";
+  };
+  tique(); relogio=setInterval(tique,250);
+};
+$("limpar").onclick=()=>{Object.keys(estado.feitos).forEach(k=>{if(k.startsWith(estado.dia+"-"))delete estado.feitos[k]}); salvar(); desenharDia()};
+$("refazer").onclick=()=>tela("niveis");
+
+perfis=buscar(CHAVE_PERFIS)||{};
+const ultimo=buscar(CHAVE_ULTIMO);
+if(perfis[ultimo]&&!perfis[ultimo].apagado) abrir(ultimo);
+aviso();
+conectar();
+</script>
+</body>
+</html>
